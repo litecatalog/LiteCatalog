@@ -1,6 +1,6 @@
 object Main: TMain
-  Left = 185
-  Top = 124
+  Left = 254
+  Top = 128
   Width = 654
   Height = 532
   Color = clBtnFace
@@ -412,8 +412,8 @@ object Main: TMain
   object MainMenu: TMainMenu
     Left = 480
     Top = 176
-    object FileBtn: TMenuItem
-      Caption = #1060#1072#1081#1083
+    object CatalogMenuBtn: TMenuItem
+      Caption = #1050#1072#1090#1072#1083#1086#1075
       object CheckUpdatesBtn: TMenuItem
         Caption = #1055#1088#1086#1074#1077#1088#1080#1090#1100' '#1086#1073#1085#1086#1074#1083#1077#1085#1080#1103
         OnClick = CheckUpdatesBtnClick
@@ -473,6 +473,7 @@ object Main: TMain
       end
       object AboutBtn: TMenuItem
         Caption = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077'...'
+        ShortCut = 112
         OnClick = AboutBtnClick
       end
     end

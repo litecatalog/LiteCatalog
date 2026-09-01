@@ -74,7 +74,7 @@ type
     OpenDialog: TOpenDialog;
     GetHashesCfgBtn: TMenuItem;
     DebugBtn: TMenuItem;
-    FileBtn: TMenuItem;
+    CatalogMenuBtn: TMenuItem;
     CheckUpdatesBtn: TMenuItem;
     N3: TMenuItem;
     ExitBtn: TMenuItem;
@@ -178,7 +178,7 @@ var
   IDS_INVALID_HASH, IDS_ADD_SHORTCUT_TO_STARTUP, IDS_APPLICATION_INSTALLED, IDS_DATABASE_UPDATED,
   IDS_UPDATE_APP_LIST, IDS_UPDATE_APP, IDS_SKIP_UPDATE, IDS_NO_UPDATES_FOUND: string;
 
-  IDS_LAST_UPDATE: string;
+  IDS_LAST_UPDATE, IDS_THIRD_PARTY_COMPONENTS: string;
 
   FOleInPlaceActiveObject: IOleInPlaceActiveObject;
   SaveMessageHandler: TMessageEvent;
@@ -432,7 +432,7 @@ begin
     LangFileName:='English.Ini';
   Ini:=TIniFile.Create(AppFilePath + 'Languages\' + LangFileName);
 
-  FileBtn.Caption:=UTF8ToAnsi(Ini.ReadString('Main', 'FILE', 'File'));
+
   CheckUpdatesBtn.Caption:=UTF8ToAnsi(Ini.ReadString('Main', 'CHECK_UPDATES', 'Check for updates'));
   SettingsBtn.Caption:=UTF8ToAnsi(Ini.ReadString('Main', 'SETTINGS', 'Settings'));
   ExitBtn.Caption:=UTF8ToAnsi(Ini.ReadString('Main', 'EXIT', 'Exit'));
@@ -453,6 +453,7 @@ begin
 
   IDS_CATALOG:=UTF8ToAnsi(Ini.ReadString('Main', 'CATALOG', 'Catalog'));
   CatalogBtn.Caption:=IDS_CATALOG;
+  CatalogMenuBtn.Caption:=IDS_CATALOG;
   IDS_CATEGORY:=UTF8ToAnsi(Ini.ReadString('Main', 'CATEGORY', 'Category'));
   IDS_DOWNLOAD:=UTF8ToAnsi(Ini.ReadString('Main', 'DOWNLOAD', 'Download'));
   IDS_DOWNLOAD_TITLE:=UTF8ToAnsi(Ini.ReadString('Main', 'DOWNLOAD_TITLE', 'Downloading'));
@@ -461,7 +462,7 @@ begin
   IDS_SCREENSHOTS:=UTF8ToAnsi(Ini.ReadString('Main', 'SCREENSHOTS', 'Screenshots'));
   IDS_ADDITIONAL_INFORMATION:=UTF8ToAnsi(Ini.ReadString('Main', 'ADDITIONAL_INFORMATION', 'Additional information'));
   IDS_VERSION:=UTF8ToAnsi(Ini.ReadString('Main', 'VERSION', 'Version'));
-  IDS_RELEASE_DATE:=UTF8ToAnsi(Ini.ReadString('Main', 'RELEASE_DATE', 'Release date'));
+  IDS_RELEASE_DATE:=UTF8ToAnsi(Ini.ReadString('Main', 'RELEASE_DATE', 'Release Date'));
   IDS_DEVELOPER:=UTF8ToAnsi(Ini.ReadString('Main', 'DEVELOPER', 'Developer'));
   IDS_COMPATIBILITY:=UTF8ToAnsi(Ini.ReadString('Main', 'COMPATIBILITY', 'Compatibility'));
   IDS_LICENSE:=UTF8ToAnsi(Ini.ReadString('Main', 'LICENSE', 'License'));
@@ -480,6 +481,7 @@ begin
   IDS_SEARCH:=UTF8ToAnsi(Ini.ReadString('Main', 'SEARCH', 'Search'));
   SearchEdt.Text:=IDS_SEARCH_TITLE;
   AboutBtn.Caption:=UTF8ToAnsi(Ini.ReadString('Main', 'ABOUT', 'About...'));
+  IDS_THIRD_PARTY_COMPONENTS:=UTF8ToAnsi(Ini.ReadString('Main', 'THIRD_PARTY_COMPONENTS', 'Third-party components:'));
 
   // Категории
   IDS_RECOMMENDATIONS:=UTF8ToAnsi(Ini.ReadString('Categories', 'RECOMMENDATIONS', 'Recommendations'));
@@ -1603,8 +1605,6 @@ begin
         AppInfo.Buttons:=AppInfo.Buttons + '<button class="btn btn-download" onclick="document.location=''' + DownloadPage + '''"><img src="icons/download.png" alt="" />' + IDS_DOWNLOAD_PAGE + '</button>'
       else if Site <> '' then
         AppInfo.Buttons:=AppInfo.Buttons + '<button class="btn btn-download" onclick="document.location=''' + Site + '''"><img src="icons/download.png" alt="" />' + IDS_DOWNLOAD_PAGE + '</button>';
-    if DownloadPage = '' then DownloadPage:='-';
-    if Site = '' then Site:='-';
 
     if Trim(DonatePage) <> '' then
       AppInfo.Buttons:=AppInfo.Buttons + '<button class="btn btn-donate" onclick="document.location=''' + DonatePage + '''"><img src="icons/donate.png" alt="" />' + Main.DonateBtn.Caption + '</button>';
@@ -1616,7 +1616,7 @@ begin
       AppInfo.Buttons:=AppInfo.Buttons + '<button class="btn" onclick="document.location=''size://' + UrlEncode(ExtractFileName(FileName)) + '''">Sizes & hashes</button>';
     end;
 
-    AppInfo.Screenshots:=BuildScreenshotsHTML(UTF8Decode(UTF8String(Ini.ReadString('App', 'Screenshots', ''))));
+    AppInfo.Screenshots:=BuildScreenshotsHTML(UTF8Decode(UTF8String(GetIniStr(Ini, 'App', 'Screenshots'))));
 
     // Версия
     AppInfo.Details:='<div class="detail-header">' + IDS_ADDITIONAL_INFORMATION + '</div><div class="detail"><div class="detail-title">' + IDS_VERSION + '</div><div class="detail-descr">' + GetIniStr(Ini, 'App', 'Version') + '</div></div>';
@@ -1629,12 +1629,11 @@ begin
     AppSize:=FormatFileSize(StrToIntDef(GetIniStr(Ini, 'App', 'SizeBytes.x64'), 0));
     AppSize2:=FormatFileSize(StrToIntDef(GetIniStr(Ini, 'App', 'SizeBytes.x86'), 0));
     AppsSizes:=AppSize + IfThen((AppSize <> '') and (AppSize2 <> ''), ', ') + AppSize2;
-    if AppsSizes = '' then AppsSizes:='-';
-
-    AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_SIZE + '</div><div class="detail-descr">' + AppsSizes + '</div></div>';
+    if AppsSizes <> '' then
+      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_SIZE + '</div><div class="detail-descr">' + AppsSizes + '</div></div>';
 
     if AppSupportedOS <> '' then
-      AppInfo.Details:=AppInfo.Details+ '<div class="detail"><div class="detail-title">' + IDS_COMPATIBILITY + '</div><div class="detail-descr">' + AppSupportedOS + '</div></div>';
+      AppInfo.Details:=AppInfo.Details+ '<div class="detail"><div class="detail-title">' + IDS_COMPATIBILITY + '</div><div class="detail-descr" title="' + AppSupportedOS + '">' + AppSupportedOS + '</div></div>';
 
     AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_CATEGORY + '</div><div class="detail-descr">' + CurCatName + '</div></div>';
 
@@ -1643,15 +1642,11 @@ begin
     if AppDeveloper <> '' then
       AppInfo.Details:=AppInfo.Details+ '<div class="detail"><div class="detail-title">' + IDS_DEVELOPER + '</div><div class="detail-descr">' + AppDeveloper + '</div></div>';
 
-    if Site <> '-' then
-      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_SITE + '</div><div class="detail-descr"><a href="' + Site + '" title="' + Site + '">' +  RemoveHttp(Site) + '</a></div></div>'
-    else
-      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_SITE + '</div><div class="detail-descr">-</div></div>';
+    if Site <> '' then
+      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_SITE + '</div><div class="detail-descr"><a href="' + Site + '" title="' + Site + '">' +  RemoveHttp(Site) + '</a></div></div>';
 
-    if DownloadPage <> '-' then
-      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_DOWNLOAD_PAGE + '</div><div class="detail-descr"><a href="' + DownloadPage + '" title="' + DownloadPage + '">' + RemoveHttp(DownloadPage) + '</a></div></div>'
-    else
-      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_DOWNLOAD_PAGE + '</div><div class="detail-descr">-</div></div>';
+    if DownloadPage <> '' then
+      AppInfo.Details:=AppInfo.Details + '<div class="detail"><div class="detail-title">' + IDS_DOWNLOAD_PAGE + '</div><div class="detail-descr"><a href="' + DownloadPage + '" title="' + DownloadPage + '">' + RemoveHttp(DownloadPage) + '</a></div></div>';
 
     AppInfo.Details:=AppInfo.Details + '<div class="clear"></div></div>';
 
@@ -1903,6 +1898,13 @@ begin
       NavBarHTML:=NavBarHTML + ' > ' + CurAppName;
 
     WebView.OleObject.Document.getElementById('nav-bar').innerHTML:=NavBarHTML;
+
+    // Хак убирающий залипание
+    CatalogBtn.Perform(CM_MOUSELEAVE, 0, 0);
+    DownloadsBtn.Perform(CM_MOUSELEAVE, 0, 0);
+    ProgramsBtn.Perform(CM_MOUSELEAVE, 0, 0);
+    RemoveBtn.Perform(CM_MOUSELEAVE, 0, 0);
+    DonateBtn.Perform(CM_MOUSELEAVE, 0, 0);
   end;
 end;
 
@@ -1952,7 +1954,30 @@ begin
     Handled := False;
     Exit;
   end;
-  Handled := (IsDialogMessage(WebView.Handle, Msg) = true);
+
+  if Msg.message = WM_KEYDOWN then begin
+    if (Msg.wParam = VK_ESCAPE) and SearchEdt.Focused then begin
+      WebView.SetFocus;
+      Handled:=true;
+      Exit;
+    end;
+
+    if (Msg.wParam = Ord('F')) and (GetKeyState(VK_CONTROL) < 0) and (SearchEdt.Focused = false) then begin
+      {SearchEdt.Font.Color:=clBlack;
+      SearchEdt.Clear;
+      if not Main.Active then
+        Main.BringToFront;
+      SearchEdt.SetFocus;}
+      Handled:=true;
+      Exit;
+    end else if Msg.wParam = VK_F1 then begin
+      AboutBtn.Click;
+      Handled:=true;
+      Exit;
+    end;
+  end;
+
+  Handled:=(IsDialogMessage(WebView.Handle, Msg) = true);
   if (Handled) and (not WebView.Busy) then begin
     if FOleInPlaceActiveObject = nil then begin
       Dispatch := WebView.Application;
@@ -1965,7 +1990,7 @@ begin
     if FOleInPlaceActiveObject <> nil then
       if ((Msg.message = WM_KEYDOWN) or (Msg.message = WM_KEYUP)) and
         ((Msg.wParam = VK_BACK) or (Msg.wParam = VK_LEFT) or (Msg.wParam = VK_RIGHT)
-        or (Msg.wParam = VK_UP) or (Msg.wParam = VK_DOWN)) then exit;
+        or (Msg.wParam = VK_UP) or (Msg.wParam = VK_DOWN)) then Exit;
         FOleInPlaceActiveObject.TranslateAccelerator(Msg);
   end;
 end;
@@ -1978,10 +2003,10 @@ end;
 procedure TMain.AboutBtnClick(Sender: TObject);
 begin
   Application.MessageBox(PChar(Main.Caption + ' 1.3' + #13#10 +
-    IDS_LAST_UPDATE + ' 27.07.26' + #13#10 +
+    IDS_LAST_UPDATE + ' 02.09.26' + #13#10 +
     'https://r57zone.github.io' + #13#10 +
     'r57zone@gmail.com' + #13#10 + #13#10 +
-    'Third-party components:' + #13#10 +
+    IDS_THIRD_PARTY_COMPONENTS + #13#10 +
     '7-Zip © Igor Pavlov (LGPL) https://7-zip.org' + #13#10 +
     'Tango Desktop Project Icons (CC BY-SA 3.0)'
     ),
