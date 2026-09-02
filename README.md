@@ -34,7 +34,7 @@ Your contribution helps develop and maintain the project.
 
 | Category | Description |
 |----------|-------------|
-| 🌐 Internet and Networking | Browsers, messengers, VPNs, FTP clients |
+| 🌐 Internet and Networking | Browsers, messengers, FTP clients |
 | 📄 Office and Productivity | Office suites, editors, readers |
 | 🎵 Multimedia | Media players, image editors, audio/video tools |
 | 🎮 Games and Utilities | Gaming utilities and helper tools |
