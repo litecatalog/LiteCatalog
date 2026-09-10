@@ -1496,7 +1496,6 @@ begin
   AppSize:=FormatFileSize(StrToIntDef(GetIniStr(Ini, Section, 'SizeBytes.x64'), 0));
   AppSize2:=FormatFileSize(StrToIntDef(GetIniStr(Ini, Section, 'SizeBytes.x86'), 0));
   AppsSizes:=AppSize + IfThen((AppSize <> '') and (AppSize2 <> ''), ', ') + AppSize2;
-  if AppsSizes = '' then AppsSizes:='-';
 
   if (Trim(DownloadX86) <> '') or (Trim(DownloadX64) <> '') or (DownloadPage <> '') then begin
     AppInfo.OldVersions:=AppInfo.OldVersions +
@@ -1506,8 +1505,8 @@ begin
     if AppReleaseDate <> '' then
       AppInfo.OldVersions:=AppInfo.OldVersions + '<div class="detail"><div class="detail-title">' + IDS_RELEASE_DATE + '</div><div class="detail-descr">' + AppReleaseDate + '</div></div>';
 
-    AppInfo.OldVersions:=AppInfo.OldVersions + '<div class="detail"><div class="detail-title">' + IDS_SIZE + '</div><div class="detail-descr">' + AppsSizes + '</div></div>' + '<div class="clear"></div></div>';
-
+    if AppsSizes <> '' then
+      AppInfo.OldVersions:=AppInfo.OldVersions + '<div class="detail"><div class="detail-title">' + IDS_SIZE + '</div><div class="detail-descr">' + AppsSizes + '</div></div>' + '<div class="clear"></div></div>';
     end;
 
     AppNotes:=GetIniStr(Ini, Section, 'Notes');
