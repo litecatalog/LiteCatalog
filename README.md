@@ -26,7 +26,7 @@ You can support the project with a [one-time donation](https://dalink.to/r57zone
 Your contribution helps develop and maintain the project.
 
 ## Download
->Supports Windows 7, 8, 8.1, 10, 11.
+>Supports Windows XP ([with library]()), 7 ([with library](https://github.com/i486/VxKex)), 8, 8.1, 10, 11.
 
 **[Download](https://github.com/litecatalog/LiteCatalog/releases)**
 
