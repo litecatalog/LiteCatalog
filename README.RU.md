@@ -24,7 +24,7 @@
 Ваш вклад помогает развивать и поддерживать проект.
 
 ## Загрузка
->Поддерживается Windows XP ([с библиотекой](https://github.com/r57zone/XPModernNetwork)), 7 ([с библиотекой](https://github.com/i486/VxKex)), 8, 8.1, 10, 11.
+>Поддерживается [Windows XP](https://github.com/r57zone/XPModernNetwork), [7](https://github.com/i486/VxKex), 8, 8.1, 10, 11.
 
 **[Загрузить](https://github.com/litecatalog/LiteCatalog/releases)**
 
